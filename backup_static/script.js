@@ -697,6 +697,81 @@ const initApp = () => {
   // Render initial items
   renderSuitesList();
   fetchReviews();
+  fetchGuestDirectory();
+};
+
+// --- FETCH GUEST DIRECTORY (API FETCH) ---
+const fetchGuestDirectory = () => {
+  const userDataEl = document.getElementById("userData");
+  if (!userDataEl) return;
+
+  // Insert shimmering placeholder loading state
+  userDataEl.innerHTML = Array(4).fill().map(() => `
+    <div class="guest-card glass-panel loading">
+      <div class="guest-avatar-wrapper">
+        <div class="skeleton-avatar skeleton-line"></div>
+      </div>
+      <div class="guest-info" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem;">
+        <div class="skeleton-line" style="width: 70%; height: 16px;"></div>
+        <div class="skeleton-line" style="width: 50%; height: 12px;"></div>
+        <div class="skeleton-line" style="width: 35%; height: 12px; margin-top: 0.4rem;"></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Fetch users from API (simulated limit to 4 for clean layout)
+  fetch('https://dummyjson.com/users?limit=4&delay=800')
+    .then(res => {
+      if (!res.ok) throw new Error("Users fetch failed");
+      return res.json();
+    })
+    .then(data => {
+      let output = "";
+      data.users.forEach(user => {
+        output += `
+          <div class="guest-card glass-panel">
+            <div class="guest-avatar-wrapper">
+              <img class="guest-avatar" src="${user.image}" alt="${user.firstName} ${user.lastName}">
+              <span class="guest-badge">Aura Club</span>
+            </div>
+            <div class="guest-info">
+              <h3>${user.firstName} ${user.lastName}</h3>
+              <p class="guest-email">${user.email}</p>
+              <span class="guest-location">${user.address?.city || "Verified Member"}</span>
+            </div>
+          </div>
+        `;
+      });
+      userDataEl.innerHTML = output;
+    })
+    .catch(err => {
+      console.warn("Offline fallback for Guest Directory:", err);
+      // Fallback guest data
+      const fallbackGuests = [
+        { firstName: "Emily", lastName: "Johnson", email: "emily.johnson@x.dummyjson.com", image: "favicon.svg", address: { city: "New York" } },
+        { firstName: "Michael", lastName: "Williams", email: "michael.williams@x.dummyjson.com", image: "favicon.svg", address: { city: "London" } },
+        { firstName: "Sophia", lastName: "Brown", email: "sophia.brown@x.dummyjson.com", image: "favicon.svg", address: { city: "Paris" } },
+        { firstName: "James", lastName: "Miller", email: "james.miller@x.dummyjson.com", image: "favicon.svg", address: { city: "Tokyo" } }
+      ];
+      
+      let output = "";
+      fallbackGuests.forEach(user => {
+        output += `
+          <div class="guest-card glass-panel">
+            <div class="guest-avatar-wrapper">
+              <img class="guest-avatar" src="${user.image}" alt="${user.firstName} ${user.lastName}">
+              <span class="guest-badge">Aura Club</span>
+            </div>
+            <div class="guest-info">
+              <h3>${user.firstName} ${user.lastName}</h3>
+              <p class="guest-email">${user.email}</p>
+              <span class="guest-location">${user.address.city}</span>
+            </div>
+          </div>
+        `;
+      });
+      userDataEl.innerHTML = output;
+    });
 };
 
 document.addEventListener('DOMContentLoaded', initApp);
