@@ -8,6 +8,7 @@ import MembersSection from './components/MembersSection';
 import CTASection from './components/CTASection';
 import BookingDrawer from './components/BookingDrawer';
 import CheckoutModal from './components/CheckoutModal';
+import ApiDashboardModal from './components/ApiDashboardModal';
 import Footer from './components/Footer';
 
 import { SUITES_DATA } from './data/suites';
@@ -47,6 +48,7 @@ export default function App() {
   // Toggles for active overlays
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isApiDashboardOpen, setIsApiDashboardOpen] = useState(false);
 
   // Bookings registry state loaded from local storage
   const [bookings, setBookings] = useState(() => {
@@ -61,7 +63,7 @@ export default function App() {
 
   // Lock scrolling when dialogs are active
   useEffect(() => {
-    if (isDrawerOpen || isCheckoutOpen) {
+    if (isDrawerOpen || isCheckoutOpen || isApiDashboardOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -69,7 +71,7 @@ export default function App() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isDrawerOpen, isCheckoutOpen]);
+  }, [isDrawerOpen, isCheckoutOpen, isApiDashboardOpen]);
 
   // Synchronize dates (Search Widget)
   const handleSearchCheckInChange = (val) => {
@@ -222,6 +224,7 @@ export default function App() {
         bookingCount={bookings.length}
         hasDraft={!!selectedRoom}
         onOpenDrawer={() => setIsDrawerOpen(true)}
+        onOpenApiDashboard={() => setIsApiDashboardOpen(true)}
       />
       
       <main>
@@ -279,6 +282,11 @@ export default function App() {
         onClose={handleCloseCheckoutModal}
         selectedRoom={selectedRoom}
         onConfirmBooking={handleConfirmBooking}
+      />
+
+      <ApiDashboardModal 
+        isOpen={isApiDashboardOpen}
+        onClose={() => setIsApiDashboardOpen(false)}
       />
     </>
   );

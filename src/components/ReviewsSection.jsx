@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getQuotes, getUserById } from '../utils/api';
 
 const OFFLINE_REVIEWS = [
   {
@@ -32,19 +33,11 @@ export default function ReviewsSection() {
     let active = true;
     setLoading(true);
 
-    fetch('https://dummyjson.com/quotes?limit=3&delay=1000')
-      .then(res => {
-        if (!res.ok) throw new Error("Quotes fetch failed");
-        return res.json();
-      })
+    getQuotes({ limit: 3, delay: 1000 })
       .then(data => {
         // Fetch user detail for each quote based on q.id
         const userRequests = data.quotes.map(q =>
-          fetch(`https://dummyjson.com/users/${q.id}?delay=1000`)
-            .then(res => {
-              if (!res.ok) throw new Error("User fetch failed");
-              return res.json();
-            })
+          getUserById(q.id, { delay: 1000 })
             .catch(() => ({
               firstName: q.author.split(' ')[0] || "Guest",
               lastName: q.author.split(' ')[1] || "",

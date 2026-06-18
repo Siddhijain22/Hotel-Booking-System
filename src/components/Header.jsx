@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { testConnection, getClientIp } from '../utils/api';
 
-export default function Header({ bookingCount, onOpenDrawer, hasDraft }) {
+export default function Header({ bookingCount, onOpenDrawer, hasDraft, onOpenApiDashboard }) {
   const [scrolled, setScrolled] = useState(false);
+  const [apiStatus, setApiStatus] = useState('checking'); // 'checking' | 'online' | 'offline'
+  const [clientIp, setClientIp] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -14,6 +17,38 @@ export default function Header({ bookingCount, onOpenDrawer, hasDraft }) {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function checkApiConnection() {
+      try {
+        const testRes = await testConnection();
+        const ipRes = await getClientIp();
+        
+        if (isMounted) {
+          if (testRes && (testRes.status === 'ok' || testRes.method === 'GET')) {
+            setApiStatus('online');
+          } else {
+            setApiStatus('offline');
+          }
+          
+          if (ipRes && ipRes.ip) {
+            setClientIp(ipRes.ip);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch API status:', error);
+        if (isMounted) {
+          setApiStatus('offline');
+        }
+      }
+    }
+    
+    checkApiConnection();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleBadgeClick = () => {
@@ -40,6 +75,20 @@ export default function Header({ bookingCount, onOpenDrawer, hasDraft }) {
           </ul>
         </nav>
         <div className="header-actions">
+          <div 
+            className={`api-status-widget ${apiStatus}`} 
+            title={clientIp ? `Your IP: ${clientIp} (Click to open API Dashboard)` : 'Click to open API Dashboard'}
+            onClick={onOpenApiDashboard}
+            style={{ cursor: 'pointer' }}
+          >
+            <span className="status-dot"></span>
+            <span className="status-label">
+              {apiStatus === 'checking' && 'Checking...'}
+              {apiStatus === 'online' && (clientIp ? `${clientIp}` : 'API Online')}
+              {apiStatus === 'offline' && 'API Offline'}
+            </span>
+          </div>
+
           <button 
             className="booking-status-btn" 
             aria-label="Open Booking Summary"
@@ -58,3 +107,4 @@ export default function Header({ bookingCount, onOpenDrawer, hasDraft }) {
     </header>
   );
 }
+

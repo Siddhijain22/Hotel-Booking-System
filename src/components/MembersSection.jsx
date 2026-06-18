@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getMembers } from '../utils/api';
 
 const FALLBACK_MEMBERS = [
   { firstName: "Emily", lastName: "Johnson", email: "emily.johnson@x.dummyjson.com", image: "/favicon.svg", address: { city: "New York" } },
@@ -15,11 +16,7 @@ export default function MembersSection() {
     let active = true;
     setLoading(true);
 
-    fetch('https://dummyjson.com/users?limit=4&delay=800')
-      .then(res => {
-        if (!res.ok) throw new Error("Users fetch failed");
-        return res.json();
-      })
+    getMembers({ limit: 4, delay: 800 })
       .then(data => {
         if (active) {
           setMembers(data.users);
